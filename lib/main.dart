@@ -71,7 +71,7 @@ class GradePage extends StatelessWidget {
   }
 }
 
-/// One result card.
+/// One result card. (เอา Expanded ออกชั่วคราวเพื่อดู error สำหรับ Q3)
 class ResultCard extends StatelessWidget {
   const ResultCard({super.key, required this.student});
 
@@ -86,15 +86,13 @@ class ResultCard extends StatelessWidget {
           children: [
             CircleAvatar(child: Text(student.grade)),
             const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(student.displayName),
-                  Text('Score: ${student.score.toStringAsFixed(1)}'),
-                ],
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(student.displayName),
+                Text('Score: ${student.score.toStringAsFixed(1)}'),
+              ],
             ),
           ],
         ),
