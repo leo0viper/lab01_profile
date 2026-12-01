@@ -71,7 +71,7 @@ class GradePage extends StatelessWidget {
   }
 }
 
-/// One result card. (เอา Expanded ออกชั่วคราวเพื่อดู error สำหรับ Q3)
+/// One result card.
 class ResultCard extends StatelessWidget {
   const ResultCard({super.key, required this.student});
 
