@@ -10,7 +10,11 @@ class GradeApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(title: 'Lab L2', home: GradePage());
+    return const MaterialApp(
+      title: 'Lab L2',
+      debugShowCheckedModeBanner: false,
+      home: GradePage(),
+    );
   }
 }
 
