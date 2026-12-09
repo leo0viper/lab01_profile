@@ -3,8 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lab03_register/main.dart';
 
 // Widget tests: the acceptance criteria AC1–AC6, as the user sees them.
-// The group is skipped until Step 5: delete the `skip:` part, then run
-// `flutter test`.
 Finder field(String label) => find.widgetWithText(TextFormField, label);
 
 Future<void> submit(WidgetTester tester,
@@ -72,5 +70,5 @@ void main() {
       expect(find.text('Must be 1–8'), findsNothing);
       expect(find.text('Registered: Nok (6612345)'), findsOneWidget);
     });
-  }, skip: 'TODO(Step 5): remove this skip when _register() is written');
+  });
 }
