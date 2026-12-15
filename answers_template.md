@@ -2,7 +2,7 @@
 
 ชื่อ-สกุล: โสภณ ถิ่นวัดกลาง
 รหัสนักศึกษา: 67128389
-ลิงก์ repo: https://github.com/leo0viper/lab01_profile/tree/lab-l4
+ลิงก์ repo: [https://github.com/leo0viper/lab01_profile/tree/lab-l4](https://github.com/leo0viper/lab01_profile/tree/lab-l4)
 
 ## ตาราง Story → หน้าจอ → Route
 
@@ -26,38 +26,38 @@ final task = await Navigator.push(
   context,
   MaterialPageRoute<Task>(builder: (_) => const AddScreen()),
 );
-
+```
 
 ## Q2 · การไหลของข้อมูล
-ทำไม Detail รับ Task ทาง constructor และ Home `await` ผลลัพธ์ แทนที่หน้าจออื่นจะแก้ลิสต์ของ Home เอง? ถ้าผู้ใช้กด back ค่าที่ได้คืออะไร และโค้ดคุณรับมืออย่างไร?
-DetailScreen รับ Task ทาง constructor เพราะต้องการเพียงข้อมูลของรายการนั้นมาแสดงผลและกดยืนยันสถานะเสร็จ โดยไม่ต้องเข้าถึงหรือแก้ไขลิสต์ _tasks ของ HomeScreen โดยตรง ส่วน HomeScreen ใช้ await Navigator.push(...) เพื่อรอรับผลลัพธ์กลับมาอัปเดต state และเรียก setState() ในที่เดียว
-เมื่อผู้ใช้กดปุ่ม back โดยไม่ได้ส่งค่ากลับ ค่าที่ได้จะเป็น null โค้ดใน HomeScreen รับมือด้วยการเช็กเงื่อนไขก่อนอัปเดต state ทำให้ไม่เกิดข้อผิดพลาดชนิด null และคงรายการเดิมไว้
+`DetailScreen` รับ `Task` ทาง constructor เพราะต้องการเพียงข้อมูลของรายการนั้นมาแสดงผลและกดยืนยันสถานะเสร็จ โดยไม่ต้องเข้าถึงหรือแก้ไขลิสต์ `_tasks` ของ `HomeScreen` โดยตรง ส่วน `HomeScreen` ใช้ `await Navigator.push(...)` เพื่อรอรับผลลัพธ์กลับมาอัปเดต state และเรียก `setState()` ในที่เดียว
+
+เมื่อผู้ใช้กดปุ่ม back โดยไม่ได้ส่งค่ากลับ ค่าที่ได้จะเป็น `null` โค้ดใน `HomeScreen` รับมือด้วยการเช็กเงื่อนไขก่อนอัปเดต state ทำให้ไม่เกิดข้อผิดพลาดชนิด null และคงรายการเดิมไว้:
+```dart
 if (!mounted || task == null) return; // กรณีกลับจาก AddScreen
 if (!mounted || done != true) return; // กรณีกลับจาก DetailScreen
-
+```
 
 ## Q3 · Lifecycle
-log ของคุณแสดงลำดับอะไร (วาง log จริง) เพราะอะไร และแอปจริงควรบันทึกอะไรใน `onPause`?
-I/flutter ( 5412): Detail: initState
-I/flutter ( 5412): App: paused
-I/flutter ( 5412): Detail: dispose
-ลำดับนี้เกิดขึ้นเพราะเมื่อแตะเปิดหน้า DetailScreen ระบบจะสร้าง State และเรียก initState() ทันที จากนั้นเมื่อกดปุ่ม Home เพื่อพับแอปลงพื้นหลัง AppLifecycleListener จะตรวจจับและเรียก onPause() และเมื่อเปิดแอปกลับมาแล้วกด back ออกจาก DetailScreen หน้าจอจะถูกทำลายและเรียก dispose() สำหรับแอปจริงควรใช้ onPause เพื่อบันทึก draft ข้อมูลที่กำลังพิมพ์หรือสถานะล่าสุดลงหน่วยความจำถาวร (เช่น local storage) ก่อนที่ระบบปฏิบัติการอาจปิดแอปในพื้นหลัง
-
-
+log จริงที่แสดงใน Debug Console มีลำดับดังนี้:
+```text
+Detail: initState
+App: paused
+Detail: dispose
+```
+ลำดับนี้เกิดขึ้นเพราะเมื่อแตะเปิดหน้า `DetailScreen` ระบบจะสร้าง State และเรียก `initState()` ทันที จากนั้นเมื่อกดปุ่ม Home เพื่อพับแอปลงพื้นหลัง `AppLifecycleListener` จะตรวจจับและเรียก `onPause()` และเมื่อเปิดแอปกลับมาแล้วกด back ออกจาก `DetailScreen` หน้าจอจะถูกทำลายและเรียก `dispose()` สำหรับแอปจริงควรใช้ `onPause` เพื่อบันทึก draft ข้อมูลที่กำลังพิมพ์หรือสถานะล่าสุดลงหน่วยความจำถาวร (เช่น local storage) ก่อนที่ระบบปฏิบัติการอาจปิดแอปในพื้นหลัง
 
 ## ตารางทดสอบ
 
 | ประเภท | input หรือการกระทำ | ผลที่คาดหวัง | ผลจริง |
 |---|---|---|---|
-| Normal | + → พิมพ์ “Lab report” → Enter | แถวใหม่ “Lab report” สถานะ Open |  |
-| Boundary | + → พิมพ์แต่ช่องว่าง → Enter | อยู่หน้า Add ไม่มีอะไรเพิ่ม |  |
-| Failure | + → กดลูกศร back โดยไม่พิมพ์ | กลับ Home ลิสต์ไม่เปลี่ยน ไม่ crash |  |
-| Normal | แตะแถว → Mark done | แถวนั้นแสดง Done |  |
-| Lifecycle | เปิดแถว → ปุ่ม Home → เปิดแอปอีกครั้ง → back | initState → paused → dispose |  |
+| Normal | + → พิมพ์ “Lab report” → Enter | แถวใหม่ “Lab report” สถานะ Open | กลับหน้า Home และเพิ่มแถวใหม่สถานะ Open สำเร็จ |
+| Boundary | + → พิมพ์แต่ช่องว่าง → Enter | อยู่หน้า Add ไม่มีอะไรเพิ่ม | อยู่หน้า Add เหมือนเดิม ไม่มีรายการใหม่ถูกเพิ่ม |
+| Failure | + → กดลูกศร back โดยไม่พิมพ์ | กลับ Home ลิสต์ไม่เปลี่ยน ไม่ crash | กลับหน้า Home รายการเดิมไม่เปลี่ยนแปลง และแอปไม่ crash |
+| Normal | แตะแถว → Mark done | แถวนั้นแสดง Done | กลับหน้า Home และแถวนั้นเปลี่ยนสถานะเป็น Done |
+| Lifecycle | เปิดแถว → ปุ่ม Home → เปิดแอปอีกครั้ง → back | initState → paused → dispose | Debug Console แสดง `Detail: initState` → `App: paused` → `Detail: dispose` |
 
 ## การใช้ AI
-(ใช้ AI ไหม ตัวไหน ใช้ทำอะไร · ไม่ใช้ เขียนว่า “ไม่ใช้”)
-ใช้ใช้ Gemini Lab L4 ช่วยวางคำสั่ง Git สำหรับแตก branch ใหม่ เเละตรวจสอบ รันทดสอบ (flutter test และรันบนอีมูเลเตอร์จริง) รวมถึงปรับแก้ด้วยตนเองทั้งหมด
+ใช้ Gemini ช่วยร่างโครงสร้างโค้ดและคำสั่ง Git สำหรับแตก branch ใหม่ รวมถึงช่วยเรียบเรียงคำตอบใน `answers.md` โดยได้ตรวจสอบ รันทดสอบ (`flutter test` และทดสอบหน้าจอจริง) รวมถึงปรับแก้ด้วยตนเองทั้งหมด
 ---
 
 # Lab L4 · answers.md (EN)
