@@ -1,19 +1,48 @@
 # Lab L4 · answers.md (TH)
 
-ชื่อ-สกุล: 
-รหัสนักศึกษา: 
-ลิงก์ repo: 
+ชื่อ-สกุล: โสภณ ถิ่นวัดกลาง
+รหัสนักศึกษา: 67128389
+ลิงก์ repo: https://github.com/leo0viper/lab01_profile/tree/lab-l4
+
+## ตาราง Story → หน้าจอ → Route
+
+| Story | หน้าจอ (Screen) | Route / ข้อมูลที่ส่ง |
+|---|---|---|
+| S1 ดูรายการ task ทั้งหมด | `HomeScreen` | หน้าเริ่มต้น (Hub) เก็บรายการ `_tasks` |
+| S2 เพิ่ม task ใหม่ | `AddScreen` | `push(AddScreen())` (ไม่ส่งข้อมูลเข้า) → `pop(Task(t))` เมื่อข้อความไม่ว่าง |
+| S3 เปิดดู task และทำเครื่องหมายเสร็จ | `DetailScreen` | `push(DetailScreen(task: t))` → `pop(true)` เพื่ออัปเดต `t.done = true` |
+| S4 กดย้อนกลับแล้วรายการไม่หาย | `HomeScreen` / `AddScreen` / `DetailScreen` | กด back คืนค่า `pop(null)` และ `HomeScreen` คงรายการเดิมไว้ |
 
 ## Q1 · Story สู่โค้ด
-แต่ละหน้าจอและลูกศร ตอบ story ข้อไหน? เลือกลูกศรหนึ่งเส้นบนแผนผัง แล้วชี้บรรทัด push/pop ที่ตรงกันในโค้ดของคุณ
+แต่ละหน้าจอและลูกศรตอบ Story ดังนี้: `HomeScreen` เป็นหน้าจอหลักที่ตอบ Story **S1** (แสดงรายการงานทั้งหมด) และเป็นจุดเริ่มต้นของทุกเส้นทาง; ลูกศรไป `AddScreen` และคืนค่า `Task` ตอบ **S2** (เพิ่มงานใหม่); ลูกศรส่ง `Task` ไป `DetailScreen` และคืนค่า `true` ตอบ **S3** (เปิดดูและกดทำเครื่องหมายเสร็จ); ส่วนลูกศรขากลับจากการกดปุ่ม back ที่คืนค่า `null` โดยไม่แก้รายการใน `HomeScreen` ตอบ **S4**
+
+ตัวอย่างลูกศรบนแผนผังคือเส้น **S2 ขากลับ `pop(Task(title))`** จาก `AddScreen` กลับมายัง `HomeScreen` ซึ่งตรงกับบรรทัดส่งกลับใน `lib/screens/add_screen.dart` และบรรทัดรอรับค่าใน `lib/screens/home_screen.dart` ดังนี้:
+```dart
+// lib/screens/add_screen.dart
+Navigator.pop(context, Task(t));
+
+// lib/screens/home_screen.dart
+final task = await Navigator.push(
+  context,
+  MaterialPageRoute<Task>(builder: (_) => const AddScreen()),
+);
 
 
 ## Q2 · การไหลของข้อมูล
 ทำไม Detail รับ Task ทาง constructor และ Home `await` ผลลัพธ์ แทนที่หน้าจออื่นจะแก้ลิสต์ของ Home เอง? ถ้าผู้ใช้กด back ค่าที่ได้คืออะไร และโค้ดคุณรับมืออย่างไร?
+DetailScreen รับ Task ทาง constructor เพราะต้องการเพียงข้อมูลของรายการนั้นมาแสดงผลและกดยืนยันสถานะเสร็จ โดยไม่ต้องเข้าถึงหรือแก้ไขลิสต์ _tasks ของ HomeScreen โดยตรง ส่วน HomeScreen ใช้ await Navigator.push(...) เพื่อรอรับผลลัพธ์กลับมาอัปเดต state และเรียก setState() ในที่เดียว
+เมื่อผู้ใช้กดปุ่ม back โดยไม่ได้ส่งค่ากลับ ค่าที่ได้จะเป็น null โค้ดใน HomeScreen รับมือด้วยการเช็กเงื่อนไขก่อนอัปเดต state ทำให้ไม่เกิดข้อผิดพลาดชนิด null และคงรายการเดิมไว้
+if (!mounted || task == null) return; // กรณีกลับจาก AddScreen
+if (!mounted || done != true) return; // กรณีกลับจาก DetailScreen
 
 
 ## Q3 · Lifecycle
 log ของคุณแสดงลำดับอะไร (วาง log จริง) เพราะอะไร และแอปจริงควรบันทึกอะไรใน `onPause`?
+I/flutter ( 5412): Detail: initState
+I/flutter ( 5412): App: paused
+I/flutter ( 5412): Detail: dispose
+ลำดับนี้เกิดขึ้นเพราะเมื่อแตะเปิดหน้า DetailScreen ระบบจะสร้าง State และเรียก initState() ทันที จากนั้นเมื่อกดปุ่ม Home เพื่อพับแอปลงพื้นหลัง AppLifecycleListener จะตรวจจับและเรียก onPause() และเมื่อเปิดแอปกลับมาแล้วกด back ออกจาก DetailScreen หน้าจอจะถูกทำลายและเรียก dispose() สำหรับแอปจริงควรใช้ onPause เพื่อบันทึก draft ข้อมูลที่กำลังพิมพ์หรือสถานะล่าสุดลงหน่วยความจำถาวร (เช่น local storage) ก่อนที่ระบบปฏิบัติการอาจปิดแอปในพื้นหลัง
+
 
 
 ## ตารางทดสอบ
@@ -28,7 +57,7 @@ log ของคุณแสดงลำดับอะไร (วาง log จ
 
 ## การใช้ AI
 (ใช้ AI ไหม ตัวไหน ใช้ทำอะไร · ไม่ใช้ เขียนว่า “ไม่ใช้”)
-
+ใช้ใช้ Gemini Lab L4 ช่วยวางคำสั่ง Git สำหรับแตก branch ใหม่ เเละตรวจสอบ รันทดสอบ (flutter test และรันบนอีมูเลเตอร์จริง) รวมถึงปรับแก้ด้วยตนเองทั้งหมด
 ---
 
 # Lab L4 · answers.md (EN)
