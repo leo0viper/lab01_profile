@@ -1,8 +1,4 @@
 // Widget tests for the five cases on the "Test it" slide of Lab L4.
-// They are skipped in the starter so `flutter test` passes now.
-// When you finish the step named in a test, change `skip: true` to
-// `skip: false` (or delete the skip line) and run `flutter test`.
-// (testWidgets takes a bool for skip; the step is in the comment.)
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -39,7 +35,7 @@ void main() {
       expect(find.textContaining('Lab L4'), findsOneWidget);
       expect(find.text('Read T4 notes'), findsOneWidget);
     },
-    skip: true, // TODO(Step 3): enable when Home shows the list
+    skip: false,
   );
 
   testWidgets(
@@ -54,7 +50,7 @@ void main() {
       expect(find.text('Open'), findsNWidgets(2));
       expect(find.byType(ListTile), findsNWidgets(2));
     },
-    skip: true, // TODO(Step 7): enable when rows show the Open/Done status
+    skip: false,
   );
 
   testWidgets(
@@ -70,7 +66,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ListTile), findsOneWidget);
     },
-    skip: true, // TODO(Step 5): enable when + opens AddScreen
+    skip: false,
   );
 
   testWidgets(
@@ -88,7 +84,7 @@ void main() {
       expect(find.byType(ListTile), findsOneWidget);
       expect(find.text('Read T4 notes'), findsOneWidget);
     },
-    skip: true, // TODO(Step 5): enable when + opens AddScreen
+    skip: false,
   );
 
   testWidgets(
@@ -104,7 +100,7 @@ void main() {
       expect(find.text('Done'), findsOneWidget);
       expect(find.text('Open'), findsNothing);
     },
-    skip: true, // TODO(Step 7): enable when a row opens DetailScreen
+    skip: false,
   );
 
   testWidgets(
@@ -120,7 +116,7 @@ void main() {
       expect(find.text('Open'), findsOneWidget);
       expect(find.text('Done'), findsNothing);
     },
-    skip: true, // TODO(Step 7): enable when a row opens DetailScreen
+    skip: false,
   );
 
   testWidgets(
@@ -164,6 +160,6 @@ void main() {
         ['Detail: initState', 'App: paused', 'Detail: dispose'],
       );
     },
-    skip: true, // TODO(Step 8): enable when Detail logs its lifecycle
+    skip: false,
   );
 }
