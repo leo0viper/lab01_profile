@@ -10,6 +10,7 @@ class ReadingLogApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       title: 'Reading log',
       theme: ThemeData(colorSchemeSeed: Colors.teal),
       home: const HomeScreen(),
